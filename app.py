@@ -116,3 +116,6 @@ Do not invent anything. Write [PATIENT] instead of the patient's name."""
         letter = st.text_area("Edit the letter", saved[1], height=350)
         if st.checkbox("Staff: I approve this letter", key="ok_" + file.file_id):
             st.download_button("Download letter", letter, "appeal.txt")
+from dashboard import show
+if file and st.session_state.get("file_id") == file.file_id:
+    show(data, problems, file.file_id)

@@ -4,12 +4,14 @@ from dotenv import load_dotenv
 from google import genai
 from google.genai import types
 from policy import check
+from dashboard import show
+from mask import mask
 
 load_dotenv()
 client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
 
 PROMPT = """Read this patient file and return one JSON object with:
-age, gender, diagnosis, procedure, lab_tests, medicines,
+patient_name, age, gender, diagnosis, procedure, lab_tests, medicines,
 icd10_code (only if written in the file), admission_date and discharge_date (YYYY-MM-DD),
 total_amount_pkr (number), emergency (true/false), pre_approval_number,
 doctor_justification (reason for a long stay),
@@ -55,6 +57,7 @@ if file and st.button("Read file"):
 
 if file and st.session_state.get("file_id") == file.file_id:
     data = dict(st.session_state["data"])
+    name = data.pop("patient_name", None) or ""
     st.json(data, expanded=False)
     codes = load_codes()
 
@@ -70,9 +73,10 @@ if file and st.session_state.get("file_id") == file.file_id:
         shown = code[:3] + ("." + code[3:] if len(code) > 3 else "")
         st.write(f"**{shown}**: {codes[code]}")
         st.write(f"AI confidence: {best.get('confidence')}%")
-        quote = str(best.get("evidence") or "")
+        quote = mask(str(best.get("evidence") or ""), name)
         if file.type == "text/plain" and quote:
-            text = html.escape(file.getvalue().decode("utf-8", errors="ignore"))
+            raw = file.getvalue().decode("utf-8", errors="ignore")
+            text = html.escape(mask(raw, name))
             q = html.escape(quote)
             text = text.replace(q, f"<mark>{q}</mark>")
             st.html(f"<pre style='white-space:pre-wrap'>{text}</pre>")
@@ -109,13 +113,12 @@ you rely on. If evidence is missing, say which document must be attached.
 Do not invent anything. Write [PATIENT] instead of the patient's name."""
             answer = client.models.generate_content(
                 model="gemini-flash-latest", contents=[part, prompt])
-            st.session_state["letter"] = (file.file_id, answer.text)
+            st.session_state["letter"] = (file.file_id, mask(answer.text, name))
 
     saved = st.session_state.get("letter")
     if saved and saved[0] == file.file_id:
         letter = st.text_area("Edit the letter", saved[1], height=350)
         if st.checkbox("Staff: I approve this letter", key="ok_" + file.file_id):
             st.download_button("Download letter", letter, "appeal.txt")
-from dashboard import show
-if file and st.session_state.get("file_id") == file.file_id:
+
     show(data, problems, file.file_id)

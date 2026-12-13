@@ -11,6 +11,7 @@ load_dotenv()
 client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
 
 PROMPT = """Read this patient file and return one JSON object with:
+diagnosis_matches_procedure (true, or false if the diagnosis does not justify the procedure),
 patient_name, age, gender, diagnosis, procedure, lab_tests, medicines,
 icd10_code (only if written in the file), admission_date and discharge_date (YYYY-MM-DD),
 total_amount_pkr (number), emergency (true/false), pre_approval_number,

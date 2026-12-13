@@ -45,6 +45,8 @@ def check(d):
     amount = d.get("total_amount_pkr")
     if amount and amount > max_pkr:
         problems.append(f"PKR {amount:,} is over the PKR {max_pkr:,} limit")
+    if amount and amount > 1000000:
+        problems.append("Over the PKR 1,000,000 annual limit")
 
     if d.get("emergency"):
         if "emergency_note" not in docs:
@@ -54,4 +56,6 @@ def check(d):
 
     if d.get("excluded_treatment"):
         problems.append("Treatment is excluded by the policy")
+    if d.get("diagnosis_matches_procedure") is False:
+        problems.append("Diagnosis does not match the procedure")
     return problems

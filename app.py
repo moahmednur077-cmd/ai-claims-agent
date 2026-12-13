@@ -49,7 +49,7 @@ if file and st.button("Read file"):
     with st.spinner("Reading..."):
         part = types.Part.from_bytes(data=file.getvalue(), mime_type=file.type)
         response = client.models.generate_content(
-            model="gemini-flash-latest",
+            model="gemini-2.5-flash",
             contents=[part, PROMPT],
             config=types.GenerateContentConfig(response_mime_type="application/json"),
         )
@@ -113,7 +113,7 @@ Use only facts in the attached file. Name the document and quote the lines
 you rely on. If evidence is missing, say which document must be attached.
 Do not invent anything. Write [PATIENT] instead of the patient's name."""
             answer = client.models.generate_content(
-                model="gemini-flash-latest", contents=[part, prompt])
+                model="gemini-2.5-flash", contents=[part, prompt])
             st.session_state["letter"] = (file.file_id, mask(answer.text, name))
 
     saved = st.session_state.get("letter")
